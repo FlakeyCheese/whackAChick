@@ -9,10 +9,13 @@ namespace whackAChick
         public static List<Chick> chickList = new List<Chick>();
         // The player making the current sound.
         private SoundPlayer Player = null;
+        int escaped = 0;
+        int score = 0;
+        bool soundOn = true;
         public Form1()
         {
             InitializeComponent();
-
+            PlayWav(Properties.Resources.Squeal, false);
         }
 
 
@@ -20,7 +23,8 @@ namespace whackAChick
         {
             Chick chick = new Chick(this);
             chickList.Add(chick);
-
+            lblEscaped.Text = $"Escaped: {escaped}";
+            lblScore.Text = $"Score: {score}";
         }
 
         private void Animate_Tick(object sender, EventArgs e)
@@ -36,6 +40,7 @@ namespace whackAChick
                 if (c.X > this.ClientSize.Width || right < 0)
                 {
                     chickList.RemoveAt(i);
+                    escaped++;
                 }
             }
 
@@ -60,7 +65,11 @@ namespace whackAChick
                 if (c.IsHit(clickPoint))
                 {
                     chickList.RemoveAt(i);
-                    PlayWav(Properties.Resources.Squeal, false);//neeeds a better sound effect
+                    score++;
+                    if (soundOn)
+                    {
+                        PlayWav(Properties.Resources.Squeal, false);//play sound
+                    }
                     break; // only allow hitting one chick per click
                 }
             }
@@ -90,6 +99,20 @@ namespace whackAChick
                 Player.Play();
         }
 
-
+        private void button1_Click(object sender, EventArgs e)
+        {
+            if(soundOn)
+            {
+                PlayWav(null, false); // stop any currently playing sound
+                button1.Text = "Sound On";
+                soundOn = false;
+            }
+            else
+            {
+                PlayWav(Properties.Resources.Squeal, false); // play a sound to indicate sound is on
+                button1.Text = "Sound Off";
+                soundOn = true;
+            }
+        }
     }
 }
